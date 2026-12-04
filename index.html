@@ -1,0 +1,23 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense Dashboard</title>
+
+    <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+</head>
+
+<body style="margin:0; background:#eef5f5;">
+
+    <script type="module">
+        await cheerpjInit({ version: 21 });
+
+        cheerpjCreateDisplay(1200, 800);
+
+        await cheerpjRunJar("/app/AquaSenseDashboard.jar");
+    </script>
+
+</body>
+</html>
