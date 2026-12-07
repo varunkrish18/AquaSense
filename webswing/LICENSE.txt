@@ -1,0 +1,20 @@
+WEBSWING LICENSE NOTICE
+Webswing software may be used under one of the following licensing options:
+
+1. Evaluation Use
+Webswing may be used for evaluation purposes under the terms available at: https://www.webswing.org/en/terms-of-use
+Evaluation use is provided free of charge and “as is”, without any warranty or support, and may not be used for commercial purposes or production use.
+
+2. Licensed Use
+Any use of Webswing beyond evaluation requires a valid license.
+
+Where a written agreement has been executed between Webswing Ltd. and the customer, the terms of that agreement shall prevail.
+
+Where no such agreement exists, use of Webswing is governed by the fallback license terms available at: https://www.webswing.org/en/fallback-license-terms
+
+DISCLAIMER
+EXCEPT AS EXPRESSLY SET FORTH IN (I) A WRITTEN AGREEMENT BETWEEN WEBSWING LTD. AND THE CUSTOMER OR (II) THE APPLICABLE FALLBACK LICENSE TERMS, THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, WEBSWING LTD. SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+For more information about licensing, please visit: https://www.webswing.org/licensing or contact us at: https://www.webswing.org/en/contact.
+
+Copyright © 2012–2026 Webswing Ltd.
