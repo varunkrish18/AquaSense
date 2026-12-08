@@ -38,7 +38,7 @@ import javax.swing.table.AbstractTableModel;
  */
 public class AquaSenseDashboard extends JFrame {
 
-    private static final String API_URL = "https://declaration-undo-urls-extensions.trycloudflare.com/api/readings";
+    private static final String API_URL = "https://activities-casting-receiver-rec.trycloudflare.com/api/readings";
     private static final int POLL_INTERVAL_MS = 2000;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
 
