@@ -24,7 +24,7 @@ WORKDIR /opt/webswing
 
 ENV PORT=8080 \
     WEBSWING_HOME=/opt/webswing \
-    WEBSWING_JAVA_OPTS="-Xmx256M -Djava.net.preferIPv4Stack=true -Dwebswing.disableHttpSecurityHeaders=true"
+    WEBSWING_JAVA_OPTS="-Xms64M -Xmx160M -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true -Dwebswing.disableHttpSecurityHeaders=true"
 
 EXPOSE 8080
 
