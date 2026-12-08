@@ -3,12 +3,18 @@ package com.aquasense.swing;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -21,8 +27,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -38,7 +46,8 @@ import javax.swing.table.AbstractTableModel;
  */
 public class AquaSenseDashboard extends JFrame {
 
-    private static final String API_URL = "https://activities-casting-receiver-rec.trycloudflare.com/api/readings";
+    private static final String DEFAULT_API_URL = "https://activities-casting-receiver-rec.trycloudflare.com/api/readings";
+    private static final Path CONFIG_FILE = Paths.get(System.getProperty("user.home"), ".aquasense-api-url.txt");
     private static final int POLL_INTERVAL_MS = 2000;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
 
@@ -61,12 +70,8 @@ public class AquaSenseDashboard extends JFrame {
             .version(HttpClient.Version.HTTP_2)
             .build();
 
-    private static final HttpRequest READINGS_REQUEST = HttpRequest.newBuilder()
-            .uri(URI.create(API_URL))
-            .timeout(REQUEST_TIMEOUT)
-            .header("Accept", "application/json")
-            .GET()
-            .build();
+    private volatile String apiUrl;
+    private volatile HttpRequest readingsRequest;
 
     private final JLabel tdsValue;
     private final JLabel turbidityValue;
@@ -107,9 +112,20 @@ public class AquaSenseDashboard extends JFrame {
         connectionValue = new JLabel("Connecting...");
         connectionValue.setForeground(Color.YELLOW);
 
+        JButton urlButton = new JButton("Set Backend URL");
+        urlButton.setFocusPainted(false);
+        urlButton.addActionListener(e -> promptForBackendUrl());
+
+        JPanel rightHeader = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        rightHeader.setOpaque(false);
+        rightHeader.add(connectionValue);
+        rightHeader.add(urlButton);
+
         header.add(titleGroup, BorderLayout.WEST);
-        header.add(connectionValue, BorderLayout.EAST);
+        header.add(rightHeader, BorderLayout.EAST);
         root.add(header, BorderLayout.NORTH);
+
+        setApiUrl(loadInitialApiUrl(), false);
 
         JPanel cardsPanel = new JPanel(new GridLayout(1, 4, 15, 15));
         cardsPanel.setOpaque(false);
@@ -183,16 +199,93 @@ public class AquaSenseDashboard extends JFrame {
         return card;
     }
 
+    private static String normalizeApiUrl(String input) {
+        String url = input == null ? "" : input.trim();
+        if (url.isEmpty()) {
+            return DEFAULT_API_URL;
+        }
+        if (url.endsWith("/")) {
+            url = url.substring(0, url.length() - 1);
+        }
+        if (!url.endsWith("/api/readings")) {
+            url = url + "/api/readings";
+        }
+        return url;
+    }
+
+    private static String loadInitialApiUrl() {
+        String envUrl = System.getenv("AQUASENSE_API_URL");
+        if (envUrl != null && !envUrl.isBlank()) {
+            return normalizeApiUrl(envUrl);
+        }
+        try {
+            if (Files.exists(CONFIG_FILE)) {
+                String saved = Files.readString(CONFIG_FILE, StandardCharsets.UTF_8).trim();
+                if (!saved.isEmpty()) {
+                    return normalizeApiUrl(saved);
+                }
+            }
+        } catch (IOException ignored) {
+        }
+        return DEFAULT_API_URL;
+    }
+
+    private void setApiUrl(String rawUrl, boolean persist) {
+        String normalized = normalizeApiUrl(rawUrl);
+        this.readingsRequest = HttpRequest.newBuilder()
+                .uri(URI.create(normalized))
+                .timeout(REQUEST_TIMEOUT)
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+        this.apiUrl = normalized;
+        this.lastRawJson = null;
+        if (persist) {
+            try {
+                Files.writeString(CONFIG_FILE, normalized, StandardCharsets.UTF_8);
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
+    private void promptForBackendUrl() {
+        String input = (String) JOptionPane.showInputDialog(
+                this,
+                "Enter Cloudflare Tunnel or Backend base URL (e.g. https://xxxx.trycloudflare.com):",
+                "Configure Backend URL",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                null,
+                apiUrl
+        );
+        if (input != null && !input.isBlank()) {
+            try {
+                setApiUrl(input, true);
+                connectionValue.setText("Connecting...");
+                connectionValue.setForeground(Color.YELLOW);
+                fetchReadings();
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Invalid URL: " + ex.getMessage(),
+                        "URL Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        }
+    }
+
     private void fetchReadings() {
         if (!loading.compareAndSet(false, true)) {
             return;
         }
 
+        final HttpRequest request = this.readingsRequest;
         new SwingWorker<ParsedReadings, Void>() {
             @Override
             protected ParsedReadings doInBackground() throws Exception {
                 HttpResponse<String> response = HTTP_CLIENT.send(
-                        READINGS_REQUEST,
+                        request,
                         HttpResponse.BodyHandlers.ofString()
                 );
                 if (response.statusCode() != 200) {
