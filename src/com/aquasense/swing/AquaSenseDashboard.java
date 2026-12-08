@@ -48,7 +48,7 @@ public class AquaSenseDashboard extends JFrame {
 
     private static final String DEFAULT_API_URL = "https://activities-casting-receiver-rec.trycloudflare.com/api/readings";
     private static final Path CONFIG_FILE = Paths.get(System.getProperty("user.home"), ".aquasense-api-url.txt");
-    private static final int POLL_INTERVAL_MS = 2000;
+    private static final int POLL_INTERVAL_MS = 5000;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
 
     private static final Color NAVY = new Color(18, 32, 58);
