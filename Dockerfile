@@ -24,8 +24,9 @@ WORKDIR /opt/webswing
 
 ENV PORT=8080 \
     WEBSWING_HOME=/opt/webswing \
-    WEBSWING_JAVA_OPTS="-Xms64M -Xmx160M -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true -Dwebswing.disableHttpSecurityHeaders=true"
+    WEBSWING_JAVA_OPTS="-Xms64M -Xmx160M -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true -Dwebswing.disableHttpSecurityHeaders=true -Dwebswing.cookieSameSite=None"
 
 EXPOSE 8080
 
 CMD ["sh", "-c", "exec java $WEBSWING_JAVA_OPTS -jar /opt/webswing/server/webswing-jetty-launcher.jar -h 0.0.0.0 -p ${PORT} -j /opt/webswing/jetty.properties -c /opt/app/webswing.config"]
+
