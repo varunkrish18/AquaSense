@@ -1,1 +1,332 @@
-﻿<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AquaSense - Water Quality Monitoring</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#eef5f5}</style></head><body><iframe src="https://aquasense-r95i.onrender.com/aquasense/" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allow="clipboard-read; clipboard-write"></iframe></body></html>
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaSense - Water Quality Monitoring</title>
+  <style>
+    :root {
+      --navy: #12203a;
+      --bg: #f2f6fc;
+      --blue: #286ed2;
+      --teal: #009682;
+      --purple: #8c5ac8;
+      --amber: #dc9128;
+      --green: #1ea050;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 24px;
+      gap: 16px;
+    }
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .title { font-size: 28px; font-weight: 700; margin: 0; }
+    .subtitle { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .status {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #facc15;
+    }
+    .status.connected { color: #4ade80; }
+    .status.offline { color: #f87171; }
+    .url-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .url-input {
+      width: 290px;
+      max-width: 65vw;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+    }
+    .url-input:focus { border-color: #60a5fa; }
+    .btn {
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #fff;
+      padding: 18px 16px;
+      border-radius: 6px;
+      border-left: 5px solid var(--blue);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .card.teal { border-left-color: var(--teal); }
+    .card.purple { border-left-color: var(--purple); }
+    .card.amber { border-left-color: var(--amber); }
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .card-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .card.teal .card-value { color: var(--teal); }
+    .card.purple .card-value { color: var(--purple); }
+    .card.amber .card-value { color: var(--amber); }
+    .table-panel {
+      background: #fff;
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+    }
+    .table-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+    }
+    .table-wrap {
+      overflow: auto;
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #cbd5e1;
+      color: #334155;
+    }
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    .badge-normal { color: var(--green); font-weight: 600; }
+    .badge-unusual { color: var(--red); font-weight: 700; }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1 class="title">AquaSense</h1>
+      <div class="subtitle">ESP32 Water Quality Monitoring</div>
+    </div>
+    <div class="controls">
+      <span id="status" class="status">Connecting...</span>
+      <form id="urlForm" class="url-form">
+        <input id="urlInput" class="url-input" type="url" placeholder="https://xxxx.trycloudflare.com" required />
+        <button class="btn" type="submit">Connect</button>
+      </form>
+    </div>
+  </header>
+
+  <section class="cards">
+    <div class="card">
+      <div class="card-label">TDS LEVEL</div>
+      <div id="tdsValue" class="card-value">-- ppm</div>
+    </div>
+    <div class="card teal">
+      <div class="card-label">TURBIDITY (EST.)</div>
+      <div id="turbidityValue" class="card-value">--</div>
+    </div>
+    <div class="card purple">
+      <div class="card-label">EDGE AI STATUS</div>
+      <div id="aiValue" class="card-value">WAITING</div>
+    </div>
+    <div class="card amber">
+      <div class="card-label">TOTAL READINGS</div>
+      <div id="totalValue" class="card-value">0</div>
+    </div>
+  </section>
+
+  <section class="table-panel">
+    <h2 class="table-title">Recent Water Quality Readings</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>TDS (ppm)</th>
+            <th>Turbidity (estimate)</th>
+            <th>AI Status</th>
+            <th>Recorded At (IST)</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">AquaSense | ESP32 + Java + SQLite + Edge AI</footer>
+
+  <script>
+    const DEFAULT_URL = "https://activities-casting-receiver-rec.trycloudflare.com/api/readings";
+    const STORAGE_KEY = "aquasense_api_url";
+
+    const statusEl = document.getElementById("status");
+    const urlInput = document.getElementById("urlInput");
+    const urlForm = document.getElementById("urlForm");
+    const tdsEl = document.getElementById("tdsValue");
+    const turbidityEl = document.getElementById("turbidityValue");
+    const aiEl = document.getElementById("aiValue");
+    const totalEl = document.getElementById("totalValue");
+    const tableBody = document.getElementById("tableBody");
+
+    function normalizeUrl(raw) {
+      let u = (raw || "").trim().replace(/\/+$/, "");
+      if (!u) return DEFAULT_URL;
+      if (!u.endsWith("/api/readings")) u += "/api/readings";
+      return u;
+    }
+
+    const params = new URLSearchParams(location.search);
+    let apiUrl = normalizeUrl(params.get("api") || localStorage.getItem(STORAGE_KEY) || DEFAULT_URL);
+    urlInput.value = apiUrl.replace(/\/api\/readings$/, "");
+
+    let lastRaw = null;
+    let inFlight = false;
+
+    function formatIST(raw) {
+      if (!raw || raw === "--") return "--";
+      const iso = raw.includes("T") ? raw : raw.replace(" ", "T") + "Z";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return raw;
+      return d.toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" });
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "--")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function render(rows) {
+      totalEl.textContent = String(rows.length);
+      if (rows.length === 0) {
+        tdsEl.textContent = "-- ppm";
+        turbidityEl.textContent = "--";
+        aiEl.textContent = "WAITING";
+        tableBody.innerHTML = "";
+        return;
+      }
+      const first = rows[0];
+      tdsEl.textContent = `${first.tds ?? "--"} ppm`;
+      turbidityEl.textContent = String(first.turbidity ?? "--");
+      aiEl.textContent = String(first.ai_status ?? "WAITING");
+
+      tableBody.innerHTML = rows.map((r) => {
+        const ai = String(r.ai_status ?? "--");
+        const cls = ai === "UNUSUAL" ? "badge-unusual" : ai === "NORMAL" ? "badge-normal" : "";
+        return `<tr>
+          <td>${escapeHtml(r.id)}</td>
+          <td>${escapeHtml(r.tds)}</td>
+          <td>${escapeHtml(r.turbidity)}</td>
+          <td class="${cls}">${escapeHtml(ai)}</td>
+          <td>${escapeHtml(formatIST(r.recorded_at))}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function fetchReadings() {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const res = await fetch(apiUrl, { cache: "no-store", headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (text !== lastRaw) {
+          lastRaw = text;
+          const data = JSON.parse(text);
+          render(Array.isArray(data) ? data : []);
+        }
+        statusEl.textContent = "Backend Connected";
+        statusEl.className = "status connected";
+      } catch (err) {
+        statusEl.textContent = "Backend Offline";
+        statusEl.className = "status offline";
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    urlForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      apiUrl = normalizeUrl(urlInput.value);
+      localStorage.setItem(STORAGE_KEY, apiUrl);
+      lastRaw = null;
+      statusEl.textContent = "Connecting...";
+      statusEl.className = "status";
+      fetchReadings();
+    });
+
+    fetchReadings();
+    setInterval(fetchReadings, 2000);
+  </script>
+</body>
+</html>
